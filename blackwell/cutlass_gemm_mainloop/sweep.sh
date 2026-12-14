@@ -83,7 +83,7 @@ TOTAL=${#ALL_CONFIGS[@]}
 echo "=== Phase 1: Building $TOTAL binaries (max $MAX_JOBS parallel jobs) ==="
 
 # ---- Phase 1: Parallel builds ----
-CUTLASS_PATH="../../cutlass"
+CUTLASS_PATH="../../../cutlass"
 NVCCFLAGS="-std=c++17 --expt-relaxed-constexpr -gencode=arch=compute_100a,code=\"sm_100a,compute_100a\""
 INCLUDES="-I${CUTLASS_PATH}/include -I${CUTLASS_PATH}/tools/util/include"
 SRC="$SCRIPT_DIR/cutlass_gemm_bench.cu"

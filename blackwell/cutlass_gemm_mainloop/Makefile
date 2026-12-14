@@ -1,4 +1,4 @@
-CUTLASS_PATH := ../../cutlass
+CUTLASS_PATH := ../../../cutlass
 NVCCFLAGS := -std=c++17 --expt-relaxed-constexpr -gencode=arch=compute_100a,code=\"sm_100a,compute_100a\"
 INCLUDES := -I$(CUTLASS_PATH)/include -I$(CUTLASS_PATH)/tools/util/include
 
