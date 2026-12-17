@@ -1,0 +1,27 @@
+# FAIL (not a permission error): dram__bytes_read does not exist on CC 10.7 in ncu 2026.4, so it prints (!) n/a.
+# The counter is dram__bytes_op_read on this chip (ncu --query-metrics lists it; gb100 lists dram__bytes_read).
+# Also note the grid of 148 CTAs: the old code hard-codes the B200 SM count.
+
+# cmd: srun --jobid=168 --overlap -N1 -w node11 --gpus-per-node=1 --container-image=$HOME/nvidia+cuda+13.5.1-cudnn-devel-ubuntu22.04.sqsh --container-mounts=$HOME/ubench/ncu-repro/saai-microbench-bwell/ldgsts_throughput/:/workspace/ --container-workdir=/workspace/ bash -c make clean; make bench
+# date: 2026-12-17T20:22:44Z
+rm -f *.ptx *.out
+nvcc -std=c++17 -gencode arch=compute_90,code=sm_90 -gencode arch=compute_100,code=sm_100 -gencode arch=compute_103,code=sm_103 -DCTAS_PER_SM=1 -DNUM_STAGES=1 -DTHREADS_PER_BLOCK=128 -DLOAD_T=float4 -o ldgsts_tput.out ldgsts_tput.cu
+ncu --clock-control none --metrics dram__bytes_read.sum.per_second,sm__cycles_elapsed.avg,sm__sass_inst_executed_op_ldgsts.sum,sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed ./ldgsts_tput.out
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 154404 (/workspace/ldgsts_tput.out)
+==PROF== Profiling "asyncCopyKernel" - 0: 0%....50%....100% - 3 passes
+==PROF== Disconnected from process 154404
+[154404] ldgsts_tput.out@localhost
+  asyncCopyKernel(float *, unsigned long) (148, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 10.7
+    Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
+    Section: Command line profiler metrics
+    ------------------------------------------------------ ----------- ------------
+    Metric Name                                            Metric Unit Metric Value
+    ------------------------------------------------------ ----------- ------------
+    dram__bytes_read.sum.per_second                                         (!) n/a
+    sm__cycles_elapsed.avg                                       cycle   <value>
+    sm__sass_inst_executed_op_ldgsts.sum                          inst      <value>
+    sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed  inst/cycle         <value>
+    ------------------------------------------------------ ----------- ------------
+
+# exit: 0

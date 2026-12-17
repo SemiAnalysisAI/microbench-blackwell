@@ -1,0 +1,23 @@
+# Driver profiling setting on every compute node, read 2026-12-17 ~20:20 UTC without sudo:
+#   grep RmProfilingAdminOnly /proc/driver/nvidia/params
+# 0 = any user may read GPU performance counters; 1 = admin only (that case gives ERR_NVGPUCTRPERM).
+# Result: 0 on all 18 of 18 nodes.
+
+node01 RmProfilingAdminOnly: 0
+node02 RmProfilingAdminOnly: 0
+node03 RmProfilingAdminOnly: 0
+node04 RmProfilingAdminOnly: 0
+node05 RmProfilingAdminOnly: 0
+node06 RmProfilingAdminOnly: 0
+node07 RmProfilingAdminOnly: 0
+node08 RmProfilingAdminOnly: 0
+node09 RmProfilingAdminOnly: 0
+node10 RmProfilingAdminOnly: 0
+node11 RmProfilingAdminOnly: 0
+node12 RmProfilingAdminOnly: 0
+node13 RmProfilingAdminOnly: 0
+node14 RmProfilingAdminOnly: 0
+node15 RmProfilingAdminOnly: 0
+node16 RmProfilingAdminOnly: 0
+node17 RmProfilingAdminOnly: 0
+node18 RmProfilingAdminOnly: 0

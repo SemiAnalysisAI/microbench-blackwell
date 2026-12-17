@@ -1,0 +1,15 @@
+# REFERENCE ONLY. This log is NOT from the sm_107 cluster.
+# It is what ERR_NVGPUCTRPERM looked like on a B200 cluster in April 2026, before profiling was opened to
+# non-admin users there (from the earlier ncu enablement thread; command: `make prof` in umma_throughput
+# with `sudo` removed). On the sm_107 cluster this error does not occur: RmProfilingAdminOnly is 0 on all
+# 18 nodes (00_) and ncu reads counters as a non-root uid (03_). If it ever appears on a node, that node
+# has RmProfilingAdminOnly=1; see "If ERR_NVGPUCTRPERM appears" in NCU_REPRO.md.
+
+ncu --clock-control none --metrics sm__sass_inst_executed_op_utcmma.sum.per_cycle_elapsed,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_active,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_elapsed ./umma_tput.out
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 375494 (/workspace/microbench-blackwell/umma_throughput/umma_tput.out)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+RESULT,128,64,16,256,12429219,256000,48.5516
+Done!
+==PROF== Disconnected from process 375494
+make: *** [Makefile:28: prof] Error 1

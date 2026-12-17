@@ -1,0 +1,29 @@
+# FAIL (not a permission error): the April repro unchanged (branch ncu-test, nvidia/cuda:13.2.0-cudnn-devel-ubuntu22.04,
+# ncu 2026.1.0). That ncu predates CC 10.7 and cannot load its counter library for this GPU.
+# RmProfilingAdminOnly is 0 on this node. Fix: use a CUDA 13.5+ image (ncu 2026.4+).
+
+# cmd: srun --jobid=168 --overlap -N1 -w node11 --gpus-per-node=1 --container-image=$HOME/nvidia+cuda+13.2.0-cudnn-devel-ubuntu22.04.sqsh --container-mounts=$HOME/ubench/ncu-repro/saai-microbench-bwell/ldgsts_throughput/:/workspace/,$HOME/ubench/ncu-repro/out2/nsight_tmp:/tmp --container-workdir=/workspace/ bash -c make clean; make bench
+# date: 2026-12-17T20:22:21Z
+rm -f *.ptx *.out
+nvcc -std=c++17 -gencode arch=compute_90,code=sm_90 -gencode arch=compute_100,code=sm_100 -gencode arch=compute_103,code=sm_103 -DCTAS_PER_SM=1 -DNUM_STAGES=1 -DTHREADS_PER_BLOCK=128 -DLOAD_T=float4 -o ldgsts_tput.out ldgsts_tput.cu
+ncu --clock-control none --metrics dram__bytes_read.sum.per_second,sm__cycles_elapsed.avg,sm__sass_inst_executed_op_ldgsts.sum,sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed ./ldgsts_tput.out
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 152143 (/workspace/ldgsts_tput.out)
+
+==ERROR== An error was reported by the counter measurement library:
+==ERROR== For more information, see /tmp/nsight-compute-36e7-5fdc.log
+==ERROR== Failed to initialize the profiler: LibraryNotLoaded. Check that a compatible driver library is loaded.
+==ERROR== For more information, see /tmp/nsight-compute-36e7-5fdc.log
+==PROF== Trying to shutdown target application
+==ERROR== The application returned an error code (9).
+make: *** [Makefile:19: bench] Error 9
+srun: error: node11: task 0: Exited with exit code 2
+srun: Terminating StepId=168.17
+# exit: 2
+
+# ---- /tmp/nsight-compute-*.log from the same run ----
+20:22:36.344|err:50| ldgsts_tput.out:152143|152143|     profiler_target>> Failed to initialize LOP (error = 1)
+20:22:36.345|err:50| ldgsts_tput.out:152143|152143|     profiler_target>> Failed to initialize LOP target
+20:22:36.345|err:50| ldgsts_tput.out:152143|152143|     profiler_target>> Failed to initialize LOP target
+20:22:36.345|err: 0| ldgsts_tput.out:152143|152143|                cuda>> Profiler failed to initialize (error 15)
+20:22:36.345|err:50| ldgsts_tput.out:152143|152147|     profiler_target>> Sending profiler error message: Failed to initialize the profiler: LibraryNotLoaded. Check that a compatible driver library is loaded.

@@ -3,8 +3,27 @@
 #include <cuda_runtime.h>
 #include <cuda_pipeline.h>
 
-constexpr int32_t NUM_SMS = 148;                              // B200 has 148 SMs
-constexpr int32_t L2_SIZE = 132644864;                        // B200 L2 cache is 126.5 MiB
+// SM count and L2 size come from the device, not B200 constants (148 SMs, 126.5 MiB L2),
+// so the grid covers every SM on sm_107 and other GPUs too.
+static int32_t device_attr(cudaDeviceAttr attr) {
+    int dev = 0, value = 0;
+    cudaGetDevice(&dev);
+    cudaDeviceGetAttribute(&value, attr, dev);
+    return value;
+}
+
+// Fail loudly. A launch error such as "no kernel image is available for execution on the
+// device" is only reported by cudaGetLastError(); without this check the binary exits 0 and
+// ncu prints "No kernels were profiled", which looks like a profiler problem.
+#define CUDA_CHECK(expr)                                                         \
+    do {                                                                         \
+        cudaError_t status__ = (expr);                                           \
+        if (status__ != cudaSuccess) {                                           \
+            fprintf(stderr, "CUDA error %s:%d: %s\n", __FILE__, __LINE__,        \
+                    cudaGetErrorString(status__));                               \
+            exit(1);                                                             \
+        }                                                                        \
+    } while (0)
 constexpr size_t MAX_DATA_VOLUME = 2LL * 1024 * 1024 * 1024;  // 2 GB
 
 constexpr size_t alignDataVolume(size_t factor) {
@@ -53,6 +72,8 @@ __global__ void asyncCopyKernel(float *arr, size_t N) {
 
 
 int main() {
+    const int32_t NUM_SMS = device_attr(cudaDevAttrMultiProcessorCount);
+    const int32_t L2_SIZE = device_attr(cudaDevAttrL2CacheSize);
     int32_t num_blks = NUM_SMS * CTAS_PER_SM;
     size_t arr_size = alignDataVolume(num_blks * NUM_STAGES * THREADS_PER_BLOCK * LOAD_SIZE);
     size_t N = arr_size / sizeof(float);
@@ -64,7 +85,7 @@ int main() {
     }
 
     float *d_arr;
-    cudaMalloc(&d_arr, arr_size);
+    CUDA_CHECK(cudaMalloc(&d_arr, arr_size));
     cudaMemcpy(d_arr, arr, arr_size, cudaMemcpyHostToDevice);
     cudaDeviceSynchronize();
 
@@ -75,7 +96,8 @@ int main() {
     cudaFree(flush_arr);
 
     asyncCopyKernel<<<num_blks, THREADS_PER_BLOCK>>>(d_arr, N);
-    cudaDeviceSynchronize();
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
 
     cudaFree(d_arr);
     free(arr);

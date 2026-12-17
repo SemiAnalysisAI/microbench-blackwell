@@ -1,0 +1,13 @@
+# FAIL (not a permission error): umma_throughput on branch ncu-test/master runs `sudo ncu`.
+# The cluster has no sudo (none is needed: profiling is allowed for all users).
+
+# cmd: srun --jobid=168 --overlap -N1 -w node11 --gpus-per-node=1 --container-image=$HOME/nvidia+cuda+13.5.1-cudnn-devel-ubuntu22.04.sqsh --container-mounts=$HOME/ubench/ncu-repro/saai-microbench-bwell/umma_throughput/:/workspace/ --container-workdir=/workspace/ bash -c make clean; make prof
+# date: 2026-12-17T20:22:37Z
+rm -f *.out *.ptx
+nvcc -std=c++17 -gencode arch=compute_100a,code=sm_100a -DMMA_FORMAT=0 -DMMA_M=128 -DMMA_N=64 -DMMA_K=16 -DMMA_DEPTH=256 -DCTA_GROUP=1 -DAB_LAYOUT=0 -o umma_tput.out umma_tput.cu
+sudo ncu --clock-control none --metrics sm__sass_inst_executed_op_utcmma.sum.per_cycle_elapsed,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_active,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_elapsed ./umma_tput.out
+make: sudo: No such file or directory
+make: *** [Makefile:28: prof] Error 127
+srun: error: node11: task 0: Exited with exit code 2
+srun: Terminating StepId=168.19
+# exit: 2

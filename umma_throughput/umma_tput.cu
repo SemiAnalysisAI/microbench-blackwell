@@ -552,6 +552,14 @@ int main() {
 
     umma_tput_kernel<<<CTA_GROUP, 128, SMEM_SIZE>>>();
 
+    // A cubin built for another architecture (for example sm_100a on an sm_107 GPU) fails here
+    // with "no kernel image is available"; report it instead of printing "Done!".
+    cudaError_t launch_err = cudaGetLastError();
+    if (launch_err != cudaSuccess) {
+        printf("CUDA Error (launch): %s\n", cudaGetErrorString(launch_err));
+        return 1;
+    }
+
     cudaError_t err = cudaDeviceSynchronize();
     if (err != cudaSuccess) {
         printf("CUDA Error: %s\n", cudaGetErrorString(err));

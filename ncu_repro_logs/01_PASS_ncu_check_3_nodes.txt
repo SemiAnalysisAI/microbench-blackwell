@@ -1,0 +1,88 @@
+# PASS: ncu_check.sh on 3 nodes at once, CUDA 13.5.1 image (ncu 2026.4.1), remapped root.
+# Equivalent public image: nvidia/cuda:13.5.1-cudnn-devel-ubuntu22.04 (pre-imported to a .sqsh on NFS).
+# Perf values, SM count, host names and driver version are redacted.
+
+# cmd: srun --jobid=168 --overlap -N3 --ntasks-per-node=1 --gpus-per-node=1 -l --container-image=$HOME/nvidia+cuda+13.5.1-cudnn-devel-ubuntu22.04.sqsh --container-mounts=$HOME/ubench/ncu-repro/ncu-test-sm107:/repo bash /repo/ncu_check.sh
+# date: 2026-12-17T20:22:04Z
+1: host: node02
+1: gpu0: 10.7, <driver> (compute_cap, driver)
+1: uid in container: 0 (0 = remapped root, otherwise your own uid)
+1: driver setting: RmProfilingAdminOnly: 0  (0 = any user may profile)
+1: ncu: Version 2026.4.1.0 (build 39427039) (public-release)
+1: nvcc: Build cuda_13.5.r13.5/compiler.39514324_0
+1: 
+2: host: node14
+2: gpu0: 10.7, <driver> (compute_cap, driver)
+2: uid in container: 0 (0 = remapped root, otherwise your own uid)
+2: driver setting: RmProfilingAdminOnly: 0  (0 = any user may profile)
+2: ncu: Version 2026.4.1.0 (build 39427039) (public-release)
+2: nvcc: Build cuda_13.5.r13.5/compiler.39514324_0
+2: 
+0: host: node11
+0: gpu0: 10.7, <driver> (compute_cap, driver)
+0: uid in container: 0 (0 = remapped root, otherwise your own uid)
+0: driver setting: RmProfilingAdminOnly: 0  (0 = any user may profile)
+0: ncu: Version 2026.4.1.0 (build 39427039) (public-release)
+0: nvcc: Build cuda_13.5.r13.5/compiler.39514324_0
+0: 
+2: nvcc -std=c++17 -gencode arch=compute_90,code=sm_90 -gencode arch=compute_100,code=sm_100 -gencode arch=compute_103,code=sm_103 -gencode arch=compute_107,code=sm_107 -DCTAS_PER_SM=1 -DNUM_STAGES=1 -DTHREADS_PER_BLOCK=128 -DLOAD_T=float4 -o ldgsts_tput.out ldgsts_tput.cu
+2: ncu --clock-control none --metrics dram__bytes_op_read.sum.per_second,sm__cycles_elapsed.avg,sm__sass_inst_executed_op_ldgsts.sum,sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed ./ldgsts_tput.out
+2: ==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+2: ==PROF== Connected to process 60881 (/tmp/ncu_check.HraPCf/ldgsts_tput.out)
+2: ==PROF== Profiling "asyncCopyKernel" - 0: 0%....50%....100% - 3 passes
+2: ==PROF== Disconnected from process 60881
+2: [60881] ldgsts_tput.out@localhost
+2:   asyncCopyKernel(float *, unsigned long) (<SM count>, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 10.7
+2:     Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
+2:     Section: Command line profiler metrics
+2:     ------------------------------------------------------ ----------- ------------
+2:     Metric Name                                            Metric Unit Metric Value
+2:     ------------------------------------------------------ ----------- ------------
+2:     dram__bytes_op_read.sum.per_second                         Tbyte/s         <value>
+2:     sm__cycles_elapsed.avg                                       cycle   <value>
+2:     sm__sass_inst_executed_op_ldgsts.sum                          inst      <value>
+2:     sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed  inst/cycle         <value>
+2:     ------------------------------------------------------ ----------- ------------
+2: 
+2: RESULT: PASS ncu collected GPU performance counters without sudo
+0: nvcc -std=c++17 -gencode arch=compute_90,code=sm_90 -gencode arch=compute_100,code=sm_100 -gencode arch=compute_103,code=sm_103 -gencode arch=compute_107,code=sm_107 -DCTAS_PER_SM=1 -DNUM_STAGES=1 -DTHREADS_PER_BLOCK=128 -DLOAD_T=float4 -o ldgsts_tput.out ldgsts_tput.cu
+0: ncu --clock-control none --metrics dram__bytes_op_read.sum.per_second,sm__cycles_elapsed.avg,sm__sass_inst_executed_op_ldgsts.sum,sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed ./ldgsts_tput.out
+0: ==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+0: ==PROF== Connected to process 151357 (/tmp/ncu_check.hxHOWZ/ldgsts_tput.out)
+0: ==PROF== Profiling "asyncCopyKernel" - 0: 0%....50%....100% - 3 passes
+0: ==PROF== Disconnected from process 151357
+0: [151357] ldgsts_tput.out@localhost
+0:   asyncCopyKernel(float *, unsigned long) (<SM count>, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 10.7
+0:     Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
+0:     Section: Command line profiler metrics
+0:     ------------------------------------------------------ ----------- ------------
+0:     Metric Name                                            Metric Unit Metric Value
+0:     ------------------------------------------------------ ----------- ------------
+0:     dram__bytes_op_read.sum.per_second                         Tbyte/s         <value>
+0:     sm__cycles_elapsed.avg                                       cycle   <value>
+0:     sm__sass_inst_executed_op_ldgsts.sum                          inst      <value>
+0:     sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed  inst/cycle         <value>
+0:     ------------------------------------------------------ ----------- ------------
+0: 
+0: RESULT: PASS ncu collected GPU performance counters without sudo
+1: nvcc -std=c++17 -gencode arch=compute_90,code=sm_90 -gencode arch=compute_100,code=sm_100 -gencode arch=compute_103,code=sm_103 -gencode arch=compute_107,code=sm_107 -DCTAS_PER_SM=1 -DNUM_STAGES=1 -DTHREADS_PER_BLOCK=128 -DLOAD_T=float4 -o ldgsts_tput.out ldgsts_tput.cu
+1: ncu --clock-control none --metrics dram__bytes_op_read.sum.per_second,sm__cycles_elapsed.avg,sm__sass_inst_executed_op_ldgsts.sum,sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed ./ldgsts_tput.out
+1: ==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+1: ==PROF== Connected to process 58082 (/tmp/ncu_check.yIQ0BG/ldgsts_tput.out)
+1: ==PROF== Profiling "asyncCopyKernel" - 0: 0%....50%....100% - 3 passes
+1: ==PROF== Disconnected from process 58082
+1: [58082] ldgsts_tput.out@localhost
+1:   asyncCopyKernel(float *, unsigned long) (<SM count>, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 10.7
+1:     Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
+1:     Section: Command line profiler metrics
+1:     ------------------------------------------------------ ----------- ------------
+1:     Metric Name                                            Metric Unit Metric Value
+1:     ------------------------------------------------------ ----------- ------------
+1:     dram__bytes_op_read.sum.per_second                         Tbyte/s         <value>
+1:     sm__cycles_elapsed.avg                                       cycle   <value>
+1:     sm__sass_inst_executed_op_ldgsts.sum                          inst      <value>
+1:     sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed  inst/cycle         <value>
+1:     ------------------------------------------------------ ----------- ------------
+1: 
+1: RESULT: PASS ncu collected GPU performance counters without sudo
+# exit: 0

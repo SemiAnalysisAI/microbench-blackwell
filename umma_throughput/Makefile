@@ -1,5 +1,12 @@
 NVCC := nvcc
-NVCCFLAGS := -std=c++17 -gencode arch=compute_100a,code=sm_100a
+# tcgen05 (UMMA) needs the architecture-specific target sm_XXXa, which runs only on that exact
+# GPU: an sm_100a binary launches no kernel on an sm_107 GPU ("No kernels were profiled").
+# Default: the compute capability of GPU 0 (107 -> sm_107a). Override: make prof GPU_CC=100
+GPU_CC ?= $(shell nvidia-smi --query-gpu=compute_cap --format=csv,noheader -i 0 2>/dev/null | head -1 | tr -d '. \r')
+ifeq ($(strip $(GPU_CC)),)
+  override GPU_CC := 107
+endif
+NVCCFLAGS := -std=c++17 -gencode arch=compute_$(GPU_CC)a,code=sm_$(GPU_CC)a
 
 # Defaults
 MMA_FORMAT ?= 0
@@ -25,7 +32,7 @@ run: umma_tput.out
 	./umma_tput.out
 
 prof: umma_tput.out
-	sudo ncu --clock-control none --metrics sm__sass_inst_executed_op_utcmma.sum.per_cycle_elapsed,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_active,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_elapsed ./umma_tput.out
+	ncu --clock-control none --metrics sm__sass_inst_executed_op_utcmma.sum.per_cycle_elapsed,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_active,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_elapsed ./umma_tput.out
 
 clean:
 	rm -f *.out *.ptx

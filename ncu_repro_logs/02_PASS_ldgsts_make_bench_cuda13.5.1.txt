@@ -1,0 +1,25 @@
+# PASS: the README command (ldgsts_throughput, make bench) with the CUDA 13.5.1 image.
+
+# cmd: srun --jobid=168 --overlap -N1 -w node02 --gpus-per-node=1 --container-image=$HOME/nvidia+cuda+13.5.1-cudnn-devel-ubuntu22.04.sqsh --container-mounts=$HOME/ubench/ncu-repro/ncu-test-sm107/ldgsts_throughput/:/workspace/ --container-workdir=/workspace/ bash -c make clean; make bench
+# date: 2026-12-17T20:22:21Z
+rm -f *.ptx *.out
+nvcc -std=c++17 -gencode arch=compute_90,code=sm_90 -gencode arch=compute_100,code=sm_100 -gencode arch=compute_103,code=sm_103 -gencode arch=compute_107,code=sm_107 -DCTAS_PER_SM=1 -DNUM_STAGES=1 -DTHREADS_PER_BLOCK=128 -DLOAD_T=float4 -o ldgsts_tput.out ldgsts_tput.cu
+ncu --clock-control none --metrics dram__bytes_op_read.sum.per_second,sm__cycles_elapsed.avg,sm__sass_inst_executed_op_ldgsts.sum,sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed ./ldgsts_tput.out
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 58890 (/workspace/ldgsts_tput.out)
+==PROF== Profiling "asyncCopyKernel" - 0: 0%....50%....100% - 3 passes
+==PROF== Disconnected from process 58890
+[58890] ldgsts_tput.out@localhost
+  asyncCopyKernel(float *, unsigned long) (<SM count>, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 10.7
+    Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
+    Section: Command line profiler metrics
+    ------------------------------------------------------ ----------- ------------
+    Metric Name                                            Metric Unit Metric Value
+    ------------------------------------------------------ ----------- ------------
+    dram__bytes_op_read.sum.per_second                         Tbyte/s         <value>
+    sm__cycles_elapsed.avg                                       cycle   <value>
+    sm__sass_inst_executed_op_ldgsts.sum                          inst      <value>
+    sm__sass_inst_executed_op_ldgsts.sum.per_cycle_elapsed  inst/cycle         <value>
+    ------------------------------------------------------ ----------- ------------
+
+# exit: 0

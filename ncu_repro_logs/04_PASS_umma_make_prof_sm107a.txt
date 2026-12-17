@@ -1,0 +1,28 @@
+# PASS: tcgen05 (UMMA) counters, umma_throughput built for sm_107a, ncu without sudo.
+
+# cmd: srun --jobid=168 --overlap -N1 -w node02 --gpus-per-node=1 --container-image=$HOME/nvidia+cuda+13.5.1-cudnn-devel-ubuntu22.04.sqsh --container-mounts=$HOME/ubench/ncu-repro/ncu-test-sm107/umma_throughput/:/workspace/ --container-workdir=/workspace/ bash -c make clean; make prof
+# date: 2026-12-17T20:22:48Z
+rm -f *.out *.ptx
+nvcc -std=c++17 -gencode arch=compute_107a,code=sm_107a -DMMA_FORMAT=0 -DMMA_M=128 -DMMA_N=64 -DMMA_K=16 -DMMA_DEPTH=256 -DCTA_GROUP=1 -DAB_LAYOUT=0 -o umma_tput.out umma_tput.cu
+ncu --clock-control none --metrics sm__sass_inst_executed_op_utcmma.sum.per_cycle_elapsed,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_active,sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_elapsed ./umma_tput.out
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 60482 (/workspace/umma_tput.out)
+==PROF== Profiling "umma_tput_kernel()" - 0: RESULT,128,64,16,256,<cycles>,256000,<cycles per MMA>
+RESULT,128,64,16,256,<cycles>,256000,<cycles per MMA>
+0%....50%.RESULT,128,64,16,256,<cycles>,256000,<cycles per MMA>
+...100% - 3 passes
+Done!
+==PROF== Disconnected from process 60482
+[60482] umma_tput.out@localhost
+  umma_tput_kernel() (1, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 10.7
+    Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
+    Section: Command line profiler metrics
+    ------------------------------------------------------------------ ----------- ------------
+    Metric Name                                                        Metric Unit Metric Value
+    ------------------------------------------------------------------ ----------- ------------
+    sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_active            %         <value>
+    sm__sass_inst_executed_op_utcmma.sum.pct_of_peak_sustained_elapsed           %         <value>
+    sm__sass_inst_executed_op_utcmma.sum.per_cycle_elapsed              inst/cycle         <value>
+    ------------------------------------------------------------------ ----------- ------------
+
+# exit: 0
